@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07120d">
+<title>SPHEHMELUSI AI</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #07120d;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 500px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    padding: 25px 10px;
+}
+
+.logo {
+    color: #20df83;
+    font-size: 29px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.subtitle {
+    color: #9eafa5;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.status {
+    display: inline-block;
+    color: #20df83;
+    border: 1px solid #20df83;
+    padding: 7px 13px;
+    border-radius: 20px;
+    margin-top: 15px;
+    font-size: 12px;
+}
+
+.card {
+    background: #102019;
+    border: 1px solid #234432;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+h2 {
+    color: #20df83;
+    font-size: 19px;
+    margin-top: 0;
+}
+
+.description {
+    color: #a8b9ae;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+input[type="file"] {
+    width: 100%;
+    padding: 14px;
+    background: #07120d;
+    border: 1px dashed #20df83;
+    border-radius: 10px;
+    color: white;
+    margin: 15px 0;
+}
+
+.preview {
+    display: none;
+    width: 100%;
+    border-radius: 10px;
+    margin: 10px 0;
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+    background: #16c978;
+    border: none;
+    border-radius: 10px;
+    color: #06130c;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.result {
+    display: none;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #e1eee6;
+    font-size: 14px;
+    line-height: 1.7;
+    background: #07120d;
+    border-radius: 10px;
+    padding: 15px;
+}
+
+.message {
+    color: #20df83;
+    text-align: center;
+    font-size: 13px;
+    margin: 15px 0;
+}
+
+footer {
+    text-align: center;
+    color: #718278;
+    font-size: 12px;
+    padding: 20px 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div class="logo">SPHEHMELUSI AI</div>
+    <div class="subtitle">
+        SMART MT5 CHART ANALYSIS
+    </div>
+    <div class="status">● AI BACKEND CONNECTED</div>
+</header>
+
+<section class="card">
+    <h2>Chart Scanner</h2>
+
+    <p class="description">
+        Upload your Headway MT5 Boom, Crash or XAUUSD
+        chart screenshot for AI analysis.
+    </p>
+
+    <input
+        type="file"
+        id="chartFile"
+        accept="image/jpeg,image/png,image/webp"
+    >
+
+    <img id="preview" class="preview" alt="Chart preview">
+
+    <button id="analyzeButton" disabled>
+        ANALYSE MY CHART
+    </button>
+
+    <div id="message" class="message"></div>
+</section>
+
+<section class="card">
+    <h2>AI Analysis Report</h2>
+
+    <div id="result" class="result"></div>
+
+    <p id="emptyMessage" class="description">
+        Your chart analysis will appear here.
+    </p>
+</section>
+
+<footer>
+    SPHEHMELUSI AI v2.0<br>
+    Trade carefully. Protect your capital.
+</footer>
+
+</div>
+
+<script>
+const API_URL =
+"https://sphehmelusi-ai-backend-5.onrender.com/analyze";
+
+const fileInput = document.getElementById("chartFile");
+const preview = document.getElementById("preview");
+const button = document.getElementById("analyzeButton");
+const message = document.getElementById("message");
+const result = document.getElementById("result");
+const emptyMessage = document.getElementById("emptyMessage");
+
+let selectedFile = null;
+
+fileInput.addEventListener("change", function() {
+    const file = this.files[0];
+
+    selectedFile = null;
+    button.disabled = true;
+    preview.style.display = "none";
+
+    if (!file) return;
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        message.textContent =
+            "Please select a JPG, PNG or WEBP image.";
+        return;
+    }
+
+    if (file.size > 8 * 1024 * 1024) {
+        message.textContent =
+            "Your image must be smaller than 8MB.";
+        return;
+    }
+
+    selectedFile = file;
+
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+
+    button.disabled = false;
+    message.textContent = "Chart ready for analysis.";
+});
+
+button.addEventListener("click", async function() {
+    if (!selectedFile) return;
+
+    button.disabled = true;
+    button.textContent = "ANALYSING...";
+    message.textContent =
+        "SPHEHMELUSI AI is examining your chart...";
+
+    result.style.display = "none";
+    emptyMessage.style.display = "none";
+
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail || "Chart analysis failed."
+            );
+        }
+
+        result.textContent =
+            data.analysis || "No analysis was returned.";
+
+        result.style.display = "block";
+        message.textContent = "Analysis completed successfully.";
+
+    } catch (error) {
+        message.textContent = error.message;
+        emptyMessage.style.display = "block";
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "ANALYSE MY CHART";
+    }
+});
+</script>
+
+</body>
+</html>
